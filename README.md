@@ -89,3 +89,37 @@ Import both files from `postman/` (`Nyumba.postman_collection.json` and `Nyumba-
 
     .venv\Scripts\python manage.py test      # 27 API tests
     cd frontend; npm run build               # type-check + production build
+
+## Production: nyumba.af.ke
+
+The live site runs on Hosting.com (Enhance control panel) as a **worker process** in the
+`nyumba.af.ke` website's container:
+
+| Piece | Where |
+|---|---|
+| Code | `~/app` (a git checkout of `main`) |
+| Python env | `~/venv` |
+| Settings and secrets | `~/nyumba.env` (generated on the server, never committed) |
+| Database and uploads | `~/data` (SQLite and `media/`, outside the checkout) |
+| Start command | `bash bin/nyumba-web` (gunicorn on port 3000, proxied by LiteSpeed) |
+| DNS | Cloudflare `A nyumba → 65.98.108.61` (DNS only), Let's Encrypt via the panel |
+
+Deploy the current `main` (commit first; run from Git Bash):
+
+```bash
+bash deploy/deploy.sh
+```
+
+It pushes to GitHub, builds the React app, uploads it, then on the server pulls the code,
+installs requirements, migrates, collects static files and restarts gunicorn (the panel
+restarts the worker automatically).
+
+Run a management command on the server:
+
+```bash
+ssh -i ~/.ssh/nyumba_hosting nyumba_a1@65.98.108.61 "~/app/bin/manage <command>"
+```
+
+To turn on Claude for the AI features, add `ANTHROPIC_API_KEY=...` to `~/nyumba.env` on the
+server and redeploy. To move to PostgreSQL, set `DATABASE_URL=postgres://...` there and add
+`psycopg[binary]` to `requirements.txt`.
