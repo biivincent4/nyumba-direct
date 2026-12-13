@@ -151,6 +151,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+# The app does not send email yet. Configure a real backend here before adding
+# features such as password-reset emails, then remove this silencing.
+SILENCED_SYSTEM_CHECKS = ["mail.E001"]
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
