@@ -13,7 +13,7 @@ fi
 git push -q origin main
 
 echo "Building the React app..."
-(cd frontend && npm ci --silent && npm run build --silent)
+(cd frontend && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npm run build)
 
 echo "Uploading the built frontend..."
 tar -C frontend/dist -czf - . | "${SSH[@]}" 'mkdir -p ~/app/frontend && rm -rf ~/app/frontend/dist.new && mkdir ~/app/frontend/dist.new && tar -xzf - -C ~/app/frontend/dist.new'
