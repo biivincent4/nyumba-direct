@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Start command for the hosting "worker process": runs Django under gunicorn.
+set -euo pipefail
+APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+set -a; source "$HOME/nyumba.env"; set +a
+exec "$HOME/venv/bin/gunicorn" config.wsgi:application \
+  --chdir "$APP_DIR" \
+  --bind "127.0.0.1:${PORT:-3000}" \
+  --workers "${WEB_CONCURRENCY:-3}" \
+  --timeout 120 \
+  --access-logfile - --error-logfile -

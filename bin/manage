@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Run a Django management command on the server with production settings, e.g.
+#   ~/app/bin/manage createsuperuser
+set -euo pipefail
+APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+set -a; source "$HOME/nyumba.env"; set +a
+exec "$HOME/venv/bin/python" "$APP_DIR/manage.py" "$@"
